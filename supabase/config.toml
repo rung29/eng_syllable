@@ -1,0 +1,4 @@
+project_id = "olbglokwiibzxpsyxiup"
+
+[functions.family-sync]
+verify_jwt = false

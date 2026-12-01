@@ -38,6 +38,10 @@
         <button type="button" class="btn-leaderboard" id="btn-landing-leaderboard">
           <span aria-hidden="true">🏆</span> 道館排行榜
         </button>
+        <button type="button" class="practice-home" id="btn-family-sync" aria-describedby="family-sync-summary">
+          家庭同步
+        </button>
+        <span id="family-sync-summary" class="dojo-settings-note" role="status" hidden></span>
       </div>
     </header>
 
@@ -389,6 +393,32 @@
     </form>
   </dialog>
 
+  <dialog id="family-sync-dialog" class="dojo-settings" aria-labelledby="family-sync-title">
+    <form id="family-sync-form" class="dojo-settings-form">
+      <header class="dojo-settings-heading">
+        <h2 id="family-sync-title">家庭同步</h2>
+        <button type="button" class="practice-home" id="btn-family-close">關閉</button>
+      </header>
+      <div id="family-sync-setup" class="dojo-settings-form">
+        <p>首次使用時建立同步碼，以此裝置的紀錄開啟家庭同步。其他裝置輸入同一組碼即可載入家庭紀錄。</p>
+        <button type="button" class="practice-home" id="btn-family-create">建立家庭同步碼</button>
+        <label for="family-sync-code">現有家庭同步碼</label>
+        <input type="password" id="family-sync-code" autocomplete="off" spellcheck="false">
+        <button type="submit" class="practice-primary">加入家庭</button>
+      </div>
+      <div id="family-sync-connected" class="dojo-settings-form" hidden>
+        <p>同步碼可讀寫這個家庭的紀錄，請只與家人分享。</p>
+        <div class="dojo-settings-buttons">
+          <button type="button" class="practice-home" id="btn-family-copy">複製同步碼</button>
+          <button type="button" class="practice-home" id="btn-family-now">立即同步</button>
+          <button type="button" class="practice-home" id="btn-family-disconnect">中斷此裝置連結</button>
+        </div>
+        <input type="password" id="family-sync-copy-value" aria-label="家庭同步碼" readonly hidden>
+      </div>
+      <p id="family-sync-status" class="dojo-settings-status" role="status"></p>
+    </form>
+  </dialog>
+
   <!-- 載入模組化腳本 (依序載入詞庫、音效、儲存、角色、核心遊戲) -->
   <script src="js/words.js"></script>
   <script src="js/dojo-pronunciation.js"></script>
@@ -396,6 +426,7 @@
   <script src="js/dojo-rounds.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/storage.js"></script>
+  <script src="js/family-sync.js"></script>
   <script src="js/character.js"></script>
   <script src="js/game.js"></script>
   <script src="js/dojo-settings.js"></script>
@@ -404,5 +435,6 @@
   <script src="js/practice.js"></script>
   <script src="js/daily-records.js"></script>
   <script src="js/shop.js"></script>
+  <script src="js/family-sync-ui.js"></script>
 </body>
 </html>

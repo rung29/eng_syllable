@@ -12,8 +12,10 @@ const STORAGE_KEYS = {
 class StorageManager {
   static sessionStorage = new Map();
   static unsavedKeys = new Set();
+  static family = null;
 
   static read(key) {
+    if (this.family?.handles(key)) return this.family.read(key);
     if (this.unsavedKeys.has(key)) return this.sessionStorage.get(key) ?? null;
     try {
       const value = localStorage.getItem(key);
@@ -26,6 +28,7 @@ class StorageManager {
   }
 
   static write(key, value) {
+    if (this.family?.handles(key)) return this.family.write(key, value);
     this.sessionStorage.set(key, value);
     try {
       localStorage.setItem(key, value);
@@ -39,7 +42,10 @@ class StorageManager {
    * 取得當前玩家名稱 (預設為 "小勇士")
    */
   static getActivePlayerName() {
-    return this.read(STORAGE_KEYS.ACTIVE_PLAYER) || '小勇士';
+    const selected = this.read(STORAGE_KEYS.ACTIVE_PLAYER);
+    if (!this.family) return selected || '小勇士';
+    const profiles = this.getAllProfiles();
+    return Object.hasOwn(profiles, selected) ? selected : Object.keys(profiles)[0] || '小勇士';
   }
 
   /**
@@ -197,6 +203,10 @@ class StorageManager {
    */
   static clearAllData() {
     for (const key of Object.values(STORAGE_KEYS)) {
+      if (this.family?.handles(key)) {
+        this.family.write(key, null);
+        continue;
+      }
       this.sessionStorage.delete(key);
       try {
         localStorage.removeItem(key);

@@ -16,7 +16,7 @@ function practiceElement(tag, className, content) {
 function readPracticeBest() {
   const best = {};
   try {
-    const stored = JSON.parse(localStorage.getItem(PRACTICE_STORAGE_KEY));
+    const stored = JSON.parse(StorageManager.read(PRACTICE_STORAGE_KEY));
     for (const mode of Object.keys(PRACTICE_MODES).filter(mode => mode !== 'daily')) {
       const value = stored?.[mode];
       if (Number.isInteger(value) && value >= 1 && value <= 3) best[mode] = value;
@@ -64,11 +64,7 @@ class PracticeController {
       this.best[mode] = Math.max(this.best[mode] || 0, stored[mode] || 0);
     }
     this.best[this.mode] = Math.max(stars, this.best[this.mode]);
-    try {
-      localStorage.setItem(PRACTICE_STORAGE_KEY, JSON.stringify(this.best));
-    } catch {
-      // Keep this session's stars available in memory.
-    }
+    StorageManager.write(PRACTICE_STORAGE_KEY, JSON.stringify(this.best));
     this.updateBestLabels();
   }
 
