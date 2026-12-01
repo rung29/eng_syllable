@@ -1155,7 +1155,7 @@ body {
 /* 規則指示橫幅 (Rule Banner) */
 .rule-banner {
   position: relative;
-  z-index: 10;
+  z-index: 9;
   background: linear-gradient(90deg, #FFF3E0, #FFE0B2);
   border-bottom: 2px solid #FFCC80;
   padding: 8px 24px;
