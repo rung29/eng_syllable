@@ -492,6 +492,7 @@ body:has(.practice-app:not([hidden])) {
   inset: 0;
   width: min(640px, calc(100% - 24px));
   max-height: calc(100dvh - 24px);
+  overflow-y: auto;
   margin: auto;
   padding: clamp(16px, 4vw, 28px);
   border: 1px solid var(--quest-line);
@@ -560,6 +561,30 @@ body:has(.practice-app:not([hidden])) {
 .dojo-review-option input { width: 20px; height: 20px; accent-color: var(--quest-green); }
 .dojo-review-option [lang="en"] { font: 700 1.12rem/1.1 var(--font-phonics); }
 .dojo-settings button:disabled { opacity: .55; cursor: default; }
+
+.family-sync-qr {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: min(100%, 320px);
+  margin: 8px auto 0;
+  padding: 14px;
+  border: 2px solid #d6e7df;
+  border-radius: 18px;
+  background: #f7fcf9;
+  text-align: center;
+}
+.family-sync-qr[hidden] { display: none; }
+.family-sync-qr-code {
+  width: min(100%, 294px);
+  aspect-ratio: 1;
+  overflow: hidden;
+  padding: 6px;
+  border-radius: 12px;
+  background: #fff;
+}
+.family-sync-qr-code svg { display: block; width: 100%; height: 100%; }
+.family-sync-qr figcaption { color: var(--quest-muted); font-size: .9rem; line-height: 1.45; }
 
 .dojo-cut-actions {
   display: flex;
