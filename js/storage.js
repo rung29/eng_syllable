@@ -90,7 +90,7 @@ class StorageManager {
         name: playerName,
         character: 'poby', // 預設使用波比
         highestBeltIndex: 0,
-        highestBeltBadge: '🥋 白帶初階',
+        highestBeltBadge: '白帶初階',
         totalScore: 0,
         maxCombo: 0,
         completedWords: [],

@@ -3,6 +3,28 @@
  * 整合入口頁面角色選擇、主題切換、玩家姓名存檔與榮譽排行榜功能
  */
 
+function dojoBeltLabel(level) {
+  return String(level.badge || level.name || '').replace(/^🥋\s*/u, '');
+}
+
+function createDojoBeltIcon(level, icon = document.createElement('span')) {
+  icon.className = 'dojo-belt-stage-icon';
+  icon.setAttribute('aria-hidden', 'true');
+  icon.style.setProperty('--stage-belt-color', level.beltColor || '#f6d878');
+  icon.style.setProperty('--stage-belt-border', level.beltBorder || '#ae7730');
+
+  const leftTail = document.createElement('span');
+  leftTail.className = 'dojo-belt-stage-tail';
+  const rightTail = document.createElement('span');
+  rightTail.className = 'dojo-belt-stage-tail';
+  const band = document.createElement('span');
+  band.className = 'dojo-belt-stage-band';
+  const knot = document.createElement('span');
+  knot.className = 'dojo-belt-stage-knot';
+  icon.replaceChildren(leftTail, rightTail, band, knot);
+  return icon;
+}
+
 /* ============================================================ */
 /* 入口頁面 / 角色選擇控制器 (Landing Controller)                */
 /* ============================================================ */
@@ -163,7 +185,8 @@ class LandingController {
       const opt = document.createElement('option');
       opt.value = name;
       const p = profiles[name] || {};
-      const beltBadge = typeof p.highestBeltBadge === 'string' ? p.highestBeltBadge.split(' ')[0] : '🥋';
+      const beltIndex = Math.min(Math.max(Number(p.highestBeltIndex) || 0, 0), WORD_LEVELS.length - 1);
+      const beltBadge = dojoBeltLabel(WORD_LEVELS[beltIndex]);
       const score = p.totalScore ? `${p.totalScore}題` : '0題';
       opt.textContent = `${name} (${beltBadge} ${score})`;
       if (name === activeName) {
@@ -323,7 +346,7 @@ class LandingController {
     const currentActiveName = StorageManager.getActivePlayerName();
 
     const getHeroBadge = (hero) => {
-      if (hero === 'sushi') return '🍣 咪喵';
+      if (hero === 'sushi') return '🍣 喵喵';
       if (hero === 'magic') return '✨ 露露';
       if (hero === 'brawl') return '⚾ 嗶嗶';
       return '🥋 波比';
@@ -360,7 +383,12 @@ class LandingController {
       `;
       const name = entry.name || '小勇士';
       tr.querySelector('.leaderboard-player-name').textContent = name;
-      tr.querySelector('.leaderboard-belt').textContent = entry.highestBeltBadge || '🥋 白帶初階';
+      const beltIndex = Math.min(Math.max(Number(entry.highestBeltIndex) || 0, 0), WORD_LEVELS.length - 1);
+      const beltLevel = WORD_LEVELS[beltIndex];
+      tr.querySelector('.leaderboard-belt').replaceChildren(
+        createDojoBeltIcon(beltLevel),
+        document.createTextNode(dojoBeltLabel(beltLevel))
+      );
       const switchButton = tr.querySelector('.btn-switch-player');
       if (switchButton) {
         switchButton.dataset.name = name;
@@ -868,8 +896,7 @@ class SyllableGame {
     const level = this.getCurrentLevel();
 
     this.beltNameEl.textContent = level.name;
-    this.beltIndicatorEl.style.backgroundColor = level.beltColor;
-    this.beltIndicatorEl.style.borderColor = level.beltBorder;
+    createDojoBeltIcon(level, this.beltIndicatorEl);
     this.mascot.setBeltColor(level.beltColor);
 
     this.renderLevelMenu();
@@ -885,10 +912,10 @@ class SyllableGame {
       const active = !this.practiceRound && idx === this.currentLevelIndex;
       btn.className = `level-option-btn ${active ? 'active' : ''}`;
       if (active) btn.setAttribute('aria-current', 'true');
-      btn.innerHTML = `
-        <span class="belt-indicator" style="background:${lvl.beltColor}; border-color:${lvl.beltBorder}"></span>
-        <span>${lvl.badge} - ${lvl.name}</span>
-      `;
+      btn.setAttribute('aria-label', `${lvl.name}，${dojoBeltLabel(lvl)}`);
+      const label = document.createElement('span');
+      label.textContent = lvl.name;
+      btn.append(createDojoBeltIcon(lvl), label);
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         this.closeLevelMenu();
@@ -909,7 +936,9 @@ class SyllableGame {
     const level = this.getCurrentLevel();
     const wordObj = this.getCurrentWord();
 
-    this.ruleTitleEl.textContent = `${level.badge} · ${level.title}`;
+    const ruleLabel = document.createElement('span');
+    ruleLabel.textContent = `${dojoBeltLabel(level)} · ${level.title}`;
+    this.ruleTitleEl.replaceChildren(createDojoBeltIcon(level), ruleLabel);
     this.ruleProgressEl.textContent = `第 ${this.currentWordIndex + 1} / ${level.words.length} 題`;
     this.meaningText.textContent = wordObj.meaning;
 
@@ -1289,7 +1318,7 @@ class SyllableGame {
     const isMasterCompleted = (this.currentLevelIndex === WORD_LEVELS.length - 1);
 
     // 儲存腰帶升級紀錄：若通關全道場，榮獲宗師稱號；否則獲得下一階腰帶
-    const earnedBadge = isMasterCompleted ? '🥋 黑帶宗師 👑' : nextLevel.badge;
+    const earnedBadge = isMasterCompleted ? '黑帶宗師 👑' : dojoBeltLabel(nextLevel);
     StorageManager.recordBeltUpgrade(this.playerName, this.currentLevelIndex + 1, earnedBadge, this.theme);
 
     window.soundEngine.playFanfare();
@@ -1300,11 +1329,15 @@ class SyllableGame {
     const nextBtn = document.getElementById('btn-next-belt');
 
     if (isMasterCompleted) {
-      titleEl.textContent = '👑 黑帶挑戰完成！';
+      titleEl.replaceChildren(createDojoBeltIcon(WORD_LEVELS.at(-1)), document.createTextNode('👑 黑帶挑戰完成！'));
       descEl.textContent = `${this.playerName}完成了混合音節練習，獲得黑帶宗師頭銜！`;
       nextBtn.textContent = '重新挑戰道場';
     } else {
-      titleEl.textContent = `🎉 恭喜晉級！榮獲 ${nextLevel.badge}！`;
+      titleEl.replaceChildren(
+        document.createTextNode('🎉 恭喜晉級！榮獲 '),
+        createDojoBeltIcon(nextLevel),
+        document.createTextNode(`${dojoBeltLabel(nextLevel)}！`)
+      );
       descEl.textContent = `${this.playerName}完成了「${currentLevel.name}」的全部練習！`;
       nextBtn.textContent = '挑戰下一個道館';
     }

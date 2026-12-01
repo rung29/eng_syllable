@@ -228,7 +228,7 @@ class ForestShop {
   playOrder() {
     this.heardOrder = true;
     this.updateBasket();
-    this.setFeedback('聽聽咪喵要哪些食材，再放進購物籃。');
+    this.setFeedback('聽聽喵喵要哪些食材，再放進購物籃。');
     window.soundEngine.speakWord(this.order.instruction, .84, {
       onError: () => {
         this.revealInstruction();

@@ -27,11 +27,11 @@ const DAILY_NEW_QUESTIONS = [
   { id: 'i-am-eight', concept: 'be-am', template: 'I ___ eight.', zh: '我八歲。', choices: ['am', 'is', 'are'], answer: 'am', hint: '看看句子的第一個字。', explanation: '說自己的年齡用 I am。' },
   { id: 'i-am-at-home', concept: 'be-am', template: 'I ___ at home.', zh: '我在家。', choices: ['am', 'is', 'are'], answer: 'am', hint: '句子在說「我」。', explanation: 'I 和 am 搭配。' },
   { id: 'it-is-cold', concept: 'be-is', template: 'It ___ cold today.', zh: '今天很冷。', choices: ['am', 'is', 'are'], answer: 'is', hint: '看看開頭的主詞 It。', explanation: '說天氣時，It 和 is 搭配。' },
-  { id: 'mimi-is-reading', concept: 'be-is', template: 'Mimi ___ reading.', zh: '咪喵正在看書。', choices: ['am', 'is', 'are'], answer: 'is', hint: 'Mimi 指一位角色。', explanation: '單數主詞 Mimi 和 is 搭配。' },
+  { id: 'mimi-is-reading', concept: 'be-is', template: 'Mimi ___ reading.', zh: '喵喵正在看書。', choices: ['am', 'is', 'are'], answer: 'is', hint: 'Mimi 指一位角色。', explanation: '單數主詞 Mimi 和 is 搭配。' },
   { id: 'dogs-are-outside', concept: 'be-are', template: 'The dogs ___ outside.', zh: '那些狗在外面。', choices: ['am', 'is', 'are'], answer: 'are', hint: 'dogs 指的是好幾隻狗。', explanation: '複數主詞 the dogs 和 are 搭配。' },
   { id: 'an-insect', concept: 'article-an', template: 'Look! It is ___ insect.', zh: '看！那是一隻昆蟲。', choices: ['a', 'an'], answer: 'an', hint: '聽一聽 insect 的第一個音。', explanation: 'insect 的開頭是母音聲音，用 an。' },
   { id: 'an-orange', concept: 'article-an', template: 'Please give me ___ orange.', zh: '請給我一顆柳橙。', choices: ['a', 'an'], answer: 'an', hint: '念念看 orange 的第一個音。', explanation: 'orange 的開頭是母音聲音，用 an。' },
-  { id: 'a-sandwich', concept: 'article-a', template: 'Mimi has ___ sandwich.', zh: '咪喵有一份三明治。', choices: ['a', 'an'], answer: 'a', hint: '聽聽 sandwich 的 s 音。', explanation: 'sandwich 的開頭是子音聲音，用 a。' },
+  { id: 'a-sandwich', concept: 'article-a', template: 'Mimi has ___ sandwich.', zh: '喵喵有一份三明治。', choices: ['a', 'an'], answer: 'a', hint: '聽聽 sandwich 的 s 音。', explanation: 'sandwich 的開頭是子音聲音，用 a。' },
   { id: 'a-kite', concept: 'article-a', template: 'Let’s fly ___ kite.', zh: '我們來放風箏吧。', choices: ['a', 'an'], answer: 'a', hint: '聽聽 kite 的第一個音。', explanation: 'kite 的開頭是子音聲音，用 a。' },
   { id: 'some-milk', concept: 'some-food', template: 'I want ___ milk.', zh: '我想要一些牛奶。', choices: ['some', 'an', 'one'], answer: 'some', hint: '想想哪一個字表示「一些」。', explanation: 'some milk 表示「一些牛奶」。' },
   { id: 'some-water', concept: 'some-food', template: 'Can I have ___ water?', zh: '我可以喝一些水嗎？', choices: ['a', 'some', 'an'], answer: 'some', hint: '水可以說「一些」，你會用哪個字？', explanation: 'some water 表示「一些水」。' },
@@ -165,7 +165,7 @@ function dailyVariants(concept) {
   }
   if (concept === 'shop-listening' || concept === 'shop-quantity') {
     return DAILY_LISTENING.filter(row => row[0] === concept).map(([, id, line, choices, explanation]) => ({
-      id, instruction: '聽完指令，選出咪喵要的食材。', prompt: '咪喵的英文訂單',
+      id, instruction: '聽完指令，選出喵喵要的食材。', prompt: '喵喵的英文訂單',
       promptLang: 'zh-TW', optionLang: 'zh-TW', choices, answer: choices[0],
       speakBefore: line, listeningTranscript: line, hint: '再聽一次，留意食材名稱和數量。', explanation
     }));
