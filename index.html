@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Andika:ital,wght@0,400;0,700;1,400;1,700&family=Comic+Neue:wght@700&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/adventure.css?v=speech-1">
+  <link rel="stylesheet" href="css/adventure.css?v=settings-1">
   <link rel="stylesheet" href="css/shop.css">
   <link rel="stylesheet" href="css/daily.css">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧭</text></svg>">
@@ -32,17 +32,12 @@
             <button type="button" id="btn-cancel-new-player" class="btn-player-action btn-cancel" title="取消">✖</button>
           </div>
         </div>
-        <button type="button" class="practice-home nav-label-button" id="btn-dojo-settings-home" data-open-dojo-settings>
-          <span aria-hidden="true">⚙️</span> 音節出題設定
+        <button type="button" class="practice-home nav-label-button" id="btn-open-settings" aria-haspopup="dialog" aria-controls="settings-menu">
+          <span aria-hidden="true">⚙️</span> 設定
         </button>
-        <button type="button" class="practice-home nav-label-button" data-open-speech-settings><span aria-hidden="true">🔊</span> 發音設定</button>
         <button type="button" class="btn-leaderboard" id="btn-landing-leaderboard">
           <span aria-hidden="true">🏆</span> 道館排行榜
         </button>
-        <button type="button" class="practice-home" id="btn-family-sync" aria-describedby="family-sync-summary">
-          家庭同步
-        </button>
-        <span id="family-sync-summary" class="dojo-settings-note" role="status" hidden></span>
       </div>
     </header>
 
@@ -354,6 +349,31 @@
     </div>
   </div>
 
+  <dialog id="settings-menu" class="dojo-settings settings-menu" aria-labelledby="settings-menu-title">
+    <header class="dojo-settings-heading">
+      <h2 id="settings-menu-title">設定</h2>
+      <button type="button" class="practice-home" id="btn-close-settings">關閉</button>
+    </header>
+    <p class="dojo-settings-note">選擇想調整的項目。</p>
+    <div class="settings-menu-list">
+      <button type="button" class="settings-menu-item" id="btn-dojo-settings-home" data-open-dojo-settings>
+        <span class="settings-menu-icon" aria-hidden="true">📚</span>
+        <span><strong>音節出題設定</strong><small>調整主題、音節數、難度和題庫</small></span>
+        <span aria-hidden="true">›</span>
+      </button>
+      <button type="button" class="settings-menu-item" data-open-speech-settings>
+        <span class="settings-menu-icon" aria-hidden="true">🔊</span>
+        <span><strong>發音設定</strong><small>試聽並選擇聲音與語速</small></span>
+        <span aria-hidden="true">›</span>
+      </button>
+      <button type="button" class="settings-menu-item" id="btn-family-sync" aria-describedby="family-sync-summary">
+        <span class="settings-menu-icon" aria-hidden="true">🏡</span>
+        <span><strong>家庭同步</strong><small>管理家庭同步碼與紀錄</small><small id="family-sync-summary" role="status" hidden></small></span>
+        <span aria-hidden="true">›</span>
+      </button>
+    </div>
+  </dialog>
+
   <dialog id="speech-settings" class="dojo-settings" aria-labelledby="speech-settings-title">
     <form id="speech-settings-form" class="dojo-settings-form">
       <header class="dojo-settings-heading">
@@ -488,7 +508,7 @@
   <script src="js/family-sync.js"></script>
   <script src="js/character.js"></script>
   <script src="js/game.js"></script>
-  <script src="js/dojo-settings.js"></script>
+  <script src="js/dojo-settings.js?v=settings-1"></script>
   <script src="js/practice-questions.js?v=vowels-1"></script>
   <script src="js/daily-review.js?v=vowels-1"></script>
   <script src="js/practice.js?v=speech-1"></script>
@@ -497,5 +517,6 @@
   <script src="js/family-qr.js"></script>
   <script src="js/speech-settings.js?v=speech-2"></script>
   <script src="js/family-sync-ui.js"></script>
+  <script src="js/settings-menu.js?v=settings-1"></script>
 </body>
 </html>

@@ -570,6 +570,31 @@ body:has(.practice-app:not([hidden])) {
 .dojo-review-option [lang="en"] { font: 700 1.12rem/1.1 var(--font-phonics); }
 .dojo-settings button:disabled { opacity: .55; cursor: default; }
 
+.settings-menu { display: none; }
+.settings-menu[open] { display: grid; gap: 14px; }
+.settings-menu-list { display: grid; gap: 9px; }
+.settings-menu-item {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 68px;
+  padding: 10px 14px;
+  border: 1px solid #c8ddcf;
+  border-radius: 14px;
+  background: #f6faf4;
+  color: var(--quest-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.settings-menu-item:hover { background: #e7f3e7; }
+.settings-menu-icon { font-size: 1.55rem; text-align: center; }
+.settings-menu-item strong, .settings-menu-item small { display: block; }
+.settings-menu-item small { margin-top: 3px; color: var(--quest-muted); line-height: 1.4; }
+.settings-menu-item small[hidden] { display: none; }
+
 .family-sync-qr {
   display: grid;
   justify-items: center;

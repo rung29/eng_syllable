@@ -318,6 +318,7 @@ class DojoSettingsController {
       return;
     }
     this.close();
+    document.getElementById('settings-menu')?.close();
     const game = this.getGame();
     if (game) {
       game.loadPractice(round);
@@ -330,6 +331,7 @@ class DojoSettingsController {
 
   returnToBelts() {
     this.close();
+    document.getElementById('settings-menu')?.close();
     window.landingController.nextDojoRound = null;
     document.getElementById('dojo-prepared-notice').textContent = '';
     const game = this.getGame();
