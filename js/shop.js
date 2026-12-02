@@ -229,7 +229,7 @@ class ForestShop {
     this.heardOrder = true;
     this.updateBasket();
     this.setFeedback('聽聽喵喵要哪些食材，再放進購物籃。');
-    window.soundEngine.speakWord(this.order.instruction, .84, {
+    window.soundEngine.speakWord(this.order.instruction, {
       onError: () => {
         this.revealInstruction();
         this.setFeedback('現在無法播放語音。可以讀英文指令，再挑選食材。');
@@ -394,7 +394,7 @@ class ForestShop {
     const sentence = shopNode('p', 'shop-transcript', english);
     sentence.lang = 'en';
     const actions = shopNode('div', 'shop-actions');
-    const playSentence = () => window.soundEngine.speakWord(english, .85, {
+    const playSentence = () => window.soundEngine.speakWord(english, {
       onError: () => this.setFeedback('現在無法播放語音。可以看著上方的英文句子念一次。')
     });
     const play = shopButton('practice-home', '🔊 重聽句子', playSentence);

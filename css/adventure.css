@@ -170,7 +170,7 @@ body:has(.practice-app:not([hidden])) {
   margin-top: 16px;
 }
 
-.adventure-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.adventure-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
 .quest-card {
   display: flex;
@@ -208,6 +208,10 @@ body:has(.practice-app:not([hidden])) {
 .quest-letters { --quest-tint: #dcf0d8; --quest-accent: #285c3a; }
 .quest-words { --quest-tint: #fff0c5; --quest-accent: #75450c; }
 .quest-sentences { --quest-tint: #e8e4fa; --quest-accent: #4e4380; }
+.quest-vowels { --quest-tint: #fce8d4; --quest-accent: #864522; }
+.quest-vowels .quest-symbol { font-size: 1.55rem; }
+.vowel-guide { display: flex; align-items: center; justify-content: center; gap: 8px; color: #526b48; font-weight: 700; }
+.vowel-guide img { width: 48px; height: 54px; object-fit: contain; }
 .quest-emoji { font-size: 1.9rem; }
 
 .quest-speech {
@@ -319,6 +323,7 @@ body:has(.practice-app:not([hidden])) {
 .practice-header {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 18px;
   padding: 0 0 16px;
 }
@@ -529,6 +534,9 @@ body:has(.practice-app:not([hidden])) {
   color: inherit;
   font: inherit;
 }
+
+.speech-setting-field { font-weight: 800; }
+.speech-preview { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 
 .dojo-gemini-options, .dojo-review {
   display: grid;

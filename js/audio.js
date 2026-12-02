@@ -3,21 +3,46 @@
  * 支援自然拼讀開閉音節與母音位置校正發音 (Phonetic Speech Correction)
  */
 
+const SPEECH_SETTINGS_KEY = 'eng_syllable.speech_settings.v1';
+const DEFAULT_SPEECH_SETTINGS = Object.freeze({ voiceURI: '', rate: 1 });
+
+function normalizeSpeechSettings(value) {
+  const rate = Number(value?.rate);
+  const voiceLabels = Object.create(null);
+  if (value?.voiceLabels && typeof value.voiceLabels === 'object' && !Array.isArray(value.voiceLabels)) {
+    for (const [uri, label] of Object.entries(value.voiceLabels)) {
+      if (uri && uri.length <= 512 && ['male', 'female', 'unknown'].includes(label)) voiceLabels[uri] = label;
+    }
+  }
+  return {
+    voiceURI: typeof value?.voiceURI === 'string' ? value.voiceURI : '',
+    rate: Number.isFinite(rate) && rate >= 0.7 && rate <= 1.2 ? rate : 1,
+    voiceLabels
+  };
+}
+
+function readSpeechSettings() {
+  try { return normalizeSpeechSettings(JSON.parse(localStorage.getItem(SPEECH_SETTINGS_KEY))); }
+  catch { return normalizeSpeechSettings(DEFAULT_SPEECH_SETTINGS); }
+}
+
 class SoundEngine {
   constructor() {
     this.audioCtx = null;
     this.speechSynth = window.speechSynthesis || null;
     this.englishVoice = null;
+    this.speechSettings = readSpeechSettings();
     this.isMuted = false;
     this.activeUtterances = [];
     this.speechTimer = null;
+    window.addEventListener('storage', event => {
+      if (event.key === SPEECH_SETTINGS_KEY || event.key === null) this.speechSettings = readSpeechSettings();
+    });
 
     // 初始化語音
     if (this.speechSynth) {
       this.initVoices();
-      if (this.speechSynth.onvoiceschanged !== undefined) {
-        this.speechSynth.onvoiceschanged = () => this.initVoices();
-      }
+      this.speechSynth.addEventListener('voiceschanged', () => this.initVoices());
     }
   }
 
@@ -57,6 +82,18 @@ class SoundEngine {
       || voices.find(v => v.lang === 'en-US')
       || voices.find(v => v.lang.startsWith('en'))
       || null;
+  }
+
+  getEnglishVoices() {
+    return (this.speechSynth?.getVoices() || []).filter(voice => /^en(?:-|$)/i.test(voice.lang));
+  }
+
+  saveSpeechSettings(settings) {
+    this.speechSettings = normalizeSpeechSettings(settings);
+    try {
+      localStorage.setItem(SPEECH_SETTINGS_KEY, JSON.stringify(this.speechSettings));
+      return true;
+    } catch { return false; }
   }
 
   /**
@@ -274,9 +311,9 @@ class SoundEngine {
 
     this.cancelSpeech();
     const steps = syllables.length > 1
-      ? syllables.map(syllable => this.makeUtterance(syllable, 0.85))
+      ? syllables.map(syllable => this.makeUtterance(syllable))
       : [];
-    steps.push(this.makeUtterance(fullWord, 0.95));
+    steps.push(this.makeUtterance(fullWord));
     this.activeUtterances = steps;
 
     const finish = () => {
@@ -315,16 +352,16 @@ class SoundEngine {
    * 點擊個別音節木牌時重播該音節
    */
   speakSingleSyllable(spokenText) {
-    this.speakWord(spokenText, 0.85);
+    this.speakWord(spokenText);
   }
 
-  speakWord(text, rate = 0.9, { onEnd, onError } = {}) {
-    if (!this.canSpeak) {
+  speakWord(text, { onEnd, onError, settings, ignoreMute = false } = {}) {
+    if (!this.speechSynth || !window.SpeechSynthesisUtterance || (this.isMuted && !ignoreMute)) {
       onError?.();
       return;
     }
     this.cancelSpeech();
-    const utterance = this.makeUtterance(text, rate);
+    const utterance = this.makeUtterance(text, settings);
     this.activeUtterances = [utterance];
     const complete = callback => {
       if (this.activeUtterances[0] !== utterance) return;
@@ -341,11 +378,13 @@ class SoundEngine {
     }
   }
 
-  makeUtterance(text, rate) {
+  makeUtterance(text, settings = this.speechSettings) {
+    const selected = normalizeSpeechSettings(settings);
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.rate = rate;
+    utterance.rate = selected.rate;
     utterance.lang = 'en-US';
-    if (this.englishVoice) utterance.voice = this.englishVoice;
+    const voice = this.getEnglishVoices().find(item => item.voiceURI === selected.voiceURI) || this.englishVoice;
+    if (voice) utterance.voice = voice;
     return utterance;
   }
 }

@@ -97,6 +97,52 @@ const PRACTICE_SENTENCES = [
 const PRACTICE_ALPHABET = Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZ');
 const PRACTICE_LETTER_GROUPS = ['BDPQ', 'CGOQ', 'EFHLIT', 'MNWVU', 'KXZY', 'GJIS', 'ARHP'];
 
+// Carefully chosen whole words: speech synthesis can pronounce words more reliably than isolated phonemes.
+const VOWEL_WORDS = {
+  a: [ ['cap', '帽子', 'cape', '披風'], ['tap', '輕敲', 'tape', '膠帶'], ['mad', '生氣的', 'made', '做了'], ['hat', '帽子', 'hate', '討厭'] ],
+  e: [ ['pet', '寵物', 'Pete', '彼得'], ['ten', '十', 'these', '這些'], ['them', '他們', 'theme', '主題'], ['bed', '床', 'scene', '場景'] ],
+  i: [ ['kit', '工具組', 'kite', '風箏'], ['pin', '別針', 'pine', '松樹'], ['fin', '魚鰭', 'fine', '很好'], ['rid', '擺脫', 'ride', '騎乘'] ],
+  o: [ ['hop', '跳', 'hope', '希望'], ['not', '不', 'note', '筆記'], ['rod', '竿子', 'rode', '騎了'], ['cod', '鱈魚', 'code', '密碼'] ],
+  u: [ ['cub', '幼獸', 'cube', '立方體'], ['tub', '盆子', 'tube', '管子'], ['cut', '切', 'cute', '可愛的'], ['hug', '擁抱', 'huge', '巨大的'] ]
+};
+
+function vowelVariants(concept) {
+  const match = /^vowel-(short|magic)-([aeiou])$/.exec(concept);
+  if (!match) return [];
+  const [, kind, vowel] = match;
+  return VOWEL_WORDS[vowel].map(([short, shortMeaning, long, longMeaning], index) => {
+    const isLong = kind === 'magic';
+    const word = isLong ? long : short;
+    const meaning = isLong ? longMeaning : shortMeaning;
+    const sound = isLong ? `長母音 ${vowel}（magic e）` : `短母音 ${vowel}`;
+    const explanation = isLong
+      ? `${word}（${meaning}）有 ${sound}。字尾的 e 不發音，試著跟念 ${word}。`
+      : `${word}（${meaning}）有${sound}。試著跟念 ${word}。`;
+    const common = { id: word.toLowerCase(), concept, optionLang: 'en', speakAfter: word, explanation };
+    if (index === 0) return {
+      ...common,
+      instruction: '先聽英文單字，再選出聽到的字。', prompt: '👂 仔細聽一聽', promptLang: 'zh-TW',
+      choices: [short, long], answer: word, speakBefore: word, listeningWord: word,
+      completedPrompt: `${word} · ${meaning}`,
+      hint: '重聽單字，留意中間母音的聲音。'
+    };
+    if (index === 1 && !isLong) return {
+      ...common,
+      instruction: '聽單字，找出中間的母音字母。', prompt: word, promptLang: 'en', context: meaning,
+      speakBefore: word, choices: [vowel, ...Array.from('aeiou').filter(letter => letter !== vowel).slice(0, 2)],
+      answer: vowel, hint: '聽聽單字中間的聲音，再看一看中間的字母。'
+    };
+    return {
+      ...common,
+      instruction: isLong ? '哪個字有 magic e，讀出長母音？' : '哪個字沒有字尾 e，讀出短母音？',
+      prompt: `${short} · ${long}`, promptLang: 'en',
+      context: `${short}：${shortMeaning}　${long}：${longMeaning}`,
+      compareWords: [short, long], choices: [short, long], answer: word,
+      hint: isLong ? '找一找字尾不發音的 e。' : '看看哪個字沒有字尾 e。'
+    };
+  });
+}
+
 function shufflePracticeItems(items) {
   const shuffled = [...items];
   for (let index = shuffled.length - 1; index > 0; index -= 1) {
@@ -190,6 +236,17 @@ function buildPracticeRound(mode, previousIds = []) {
       return selectPracticeItems(groupItems, 2, previousIds, item => item.id);
     });
     questions = shufflePracticeItems(items).map(makePracticeSentence);
+  } else if (mode === 'vowels') {
+    const previous = new Set(previousIds);
+    const choose = kind => shufflePracticeItems(Array.from('aeiou')).slice(0, 3).map((letter, index) => {
+      const pool = vowelVariants(`vowel-${kind}-${letter}`);
+      const preferred = pool[index];
+      if (!previous.has(preferred.id)) return preferred;
+      const sameType = pool.filter((item, itemIndex) => !previous.has(item.id) &&
+        (index === 0 ? itemIndex === 0 : kind === 'short' && index === 1 ? itemIndex === 1 : itemIndex > 0));
+      return shufflePracticeItems(sameType)[0] || preferred;
+    });
+    questions = shufflePracticeItems([...choose('short'), ...choose('magic')]);
   } else {
     throw new RangeError(`Unknown practice mode: ${mode}`);
   }

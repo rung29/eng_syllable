@@ -1,4 +1,14 @@
 const DAILY_CONCEPTS = {
+  'vowel-short-a': '短母音 a',
+  'vowel-short-e': '短母音 e',
+  'vowel-short-i': '短母音 i',
+  'vowel-short-o': '短母音 o',
+  'vowel-short-u': '短母音 u',
+  'vowel-magic-a': 'magic e：長母音 a',
+  'vowel-magic-e': 'magic e：長母音 e',
+  'vowel-magic-i': 'magic e：長母音 i',
+  'vowel-magic-o': 'magic e：長母音 o',
+  'vowel-magic-u': 'magic e：長母音 u',
   'letter-case': '字母大小寫',
   'letter-shapes': '容易看錯的 b、d、p、q',
   'vocab-food': '食物單字',
@@ -153,6 +163,7 @@ function dailySyllableQuestion(word) {
 }
 
 function dailyVariants(concept) {
+  if (concept.startsWith('vowel-')) return vowelVariants(concept);
   if (concept.startsWith('syllable-')) {
     const count = Number(concept.at(-1));
     return DOJO_BUILTIN_WORDS.filter(word => word.syllables.length === count).map(dailySyllableQuestion);

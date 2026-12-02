@@ -2,7 +2,8 @@ const PRACTICE_MODES = {
   daily: '今天練 5 分鐘',
   letters: '字母配對',
   words: '生活單字',
-  sentences: '基礎句型'
+  sentences: '基礎句型',
+  vowels: '母音發音探險'
 };
 const PRACTICE_STORAGE_KEY = 'syllable_practice_best_v1';
 
@@ -176,7 +177,7 @@ class PracticeController {
     this.answered = false;
     this.hadHelp = false;
     this.question = this.questions[this.questionIndex];
-    const { instruction, prompt, promptLang, context, icon, choices, optionLang, speakBefore, speakAfter, listeningTranscript } = this.question;
+    const { instruction, prompt, promptLang, context, icon, choices, optionLang, speakBefore, speakAfter, listeningTranscript, listeningWord, compareWords } = this.question;
 
     const meta = practiceElement('div', 'practice-meta');
     this.score = practiceElement('span', '', `首次答對 ${this.firstCorrect} 題`);
@@ -211,13 +212,42 @@ class PracticeController {
 
     this.speech = this.makeSpeechButton(speakBefore || speakAfter, {
       onPlay: () => this.enableListeningChoices(),
-      onError: () => this.listeningText?.removeAttribute('hidden')
+      onError: () => {
+        this.listeningText?.removeAttribute('hidden');
+        if (listeningWord && !this.answered && this.listeningFallback && !this.listeningFallback.hidden) {
+          for (const option of this.optionButtons) option.disabled = true;
+          this.speech.notice.textContent = '無法播放發音，可以按「無法聽到？顯示單字」繼續。';
+        }
+      }
     });
     this.listeningText = null;
     if (this.speech) {
       this.speech.button.hidden = !speakBefore;
       if (listeningTranscript) this.speech.button.textContent = '🔊 聽英文指令';
       card.append(this.speech.button, this.speech.notice);
+    }
+    if (listeningWord) {
+      const fallback = practiceElement('button', 'practice-home', '無法聽到？顯示單字');
+      this.listeningFallback = fallback;
+      fallback.type = 'button';
+      fallback.onclick = () => {
+        this.showHelp();
+        this.promptContent.textContent = `單字是 ${listeningWord}`;
+        this.enableListeningChoices();
+        fallback.hidden = true;
+      };
+      if (!this.speech) card.append(practiceElement('p', 'practice-speech-notice', '這個裝置無法播放語音，可以顯示單字繼續練習。'));
+      card.append(fallback);
+    } else this.listeningFallback = null;
+    if (compareWords && this.canSpeak) {
+      const comparison = practiceElement('div', 'practice-actions vowel-listen-pair');
+      compareWords.forEach(word => {
+        const audio = this.makeSpeechButton(word);
+        audio.button.textContent = `🔊 ${word}`;
+        audio.button.setAttribute('aria-label', `聽 ${word} 的發音`);
+        comparison.append(audio.button, audio.notice);
+      });
+      card.append(comparison);
     }
     if (listeningTranscript) {
       this.listeningText = practiceElement('p', 'daily-listening', listeningTranscript);
@@ -243,7 +273,7 @@ class PracticeController {
       const button = practiceElement('button', 'practice-option', choice);
       button.type = 'button';
       button.lang = optionLang;
-      button.disabled = Boolean(listeningTranscript && this.speech);
+      button.disabled = Boolean(listeningWord || (listeningTranscript && this.speech));
       button.classList.toggle('is-long-choice', choice.length > 13);
       button.addEventListener('click', () => this.answer(choice, button));
       options.append(button);
@@ -266,6 +296,14 @@ class PracticeController {
     this.helpButton.onclick = () => this.showHelp();
     actions.append(this.helpButton, this.next);
     this.view.replaceChildren(meta, this.progress);
+    if (this.mode === 'vowels') {
+      const guide = practiceElement('div', 'vowel-guide');
+      const mascot = document.createElement('img');
+      mascot.src = 'assets/poby.webp';
+      mascot.alt = '';
+      guide.append(mascot, practiceElement('p', '', '和波比一起聽一聽、念一念！'));
+      this.view.append(guide);
+    }
     if (reviewLayout) {
       const kind = this.mode === 'concept' ? `小勇士 ${this.playerName}` : this.question.dueReview ? '到期複習' : '暖身題';
       this.view.append(practiceElement('p', 'daily-kind', kind),
@@ -278,7 +316,7 @@ class PracticeController {
   }
 
   enableListeningChoices() {
-    if (!this.question?.listeningTranscript || this.answered) return;
+    if ((!this.question?.listeningTranscript && !this.question?.listeningWord) || this.answered) return;
     for (const option of this.optionButtons) option.disabled = this.wrongChoices.includes(option.textContent);
   }
 
@@ -311,6 +349,7 @@ class PracticeController {
 
     this.answered = true;
     this.helpButton.hidden = true;
+    if (this.listeningFallback) this.listeningFallback.hidden = true;
     button.classList.add('is-correct');
     for (const option of this.optionButtons) option.disabled = true;
     if (this.wrongChoices.length || this.hadHelp) {
@@ -466,9 +505,7 @@ class PracticeController {
       this.stopSpeech();
       onPlay?.();
       notice.textContent = '';
-      const utterance = new window.SpeechSynthesisUtterance(text);
-      utterance.lang = 'en-US';
-      utterance.rate = 0.85;
+      const utterance = window.soundEngine.makeUtterance(text);
       this.utterance = utterance;
       utterance.onend = () => {
         if (this.utterance === utterance) this.utterance = null;

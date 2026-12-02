@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Andika:ital,wght@0,400;0,700;1,400;1,700&family=Comic+Neue:wght@700&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/adventure.css">
+  <link rel="stylesheet" href="css/adventure.css?v=speech-1">
   <link rel="stylesheet" href="css/shop.css">
   <link rel="stylesheet" href="css/daily.css">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧭</text></svg>">
@@ -35,6 +35,7 @@
         <button type="button" class="practice-home nav-label-button" id="btn-dojo-settings-home" data-open-dojo-settings>
           <span aria-hidden="true">⚙️</span> 音節出題設定
         </button>
+        <button type="button" class="practice-home nav-label-button" data-open-speech-settings><span aria-hidden="true">🔊</span> 發音設定</button>
         <button type="button" class="btn-leaderboard" id="btn-landing-leaderboard">
           <span aria-hidden="true">🏆</span> 道館排行榜
         </button>
@@ -84,6 +85,12 @@
           <span class="quest-title">基礎句型</span>
           <span class="quest-description">填入正確的字，讀懂簡短句子</span>
           <span class="quest-best" data-practice-best="sentences">尚未挑戰</span>
+        </button>
+        <button type="button" class="quest-card quest-vowels" data-practice-mode="vowels">
+          <span class="quest-symbol" aria-hidden="true" lang="en">a · a_e</span>
+          <span class="quest-title">母音發音探險</span>
+          <span class="quest-description">聽短母音、認識 magic e，跟著念一念</span>
+          <span class="quest-best" data-practice-best="vowels">尚未挑戰</span>
         </button>
       </div>
     </section>
@@ -137,6 +144,7 @@
     <header class="shop-header">
       <button type="button" class="practice-home nav-label-button" id="btn-shop-home"><span aria-hidden="true">🏠</span> 回到首頁</button>
       <h1 id="shop-title">森林商店</h1>
+      <button type="button" class="practice-home" data-open-speech-settings>🔊 發音設定</button>
       <p id="shop-progress-text"></p>
     </header>
     <progress id="shop-progress" class="shop-progress" max="4" value="0" aria-label="野餐訂單進度"></progress>
@@ -155,6 +163,7 @@
     <header class="practice-header">
       <button type="button" class="practice-home nav-label-button" data-practice-home><span aria-hidden="true">🏠</span> 回到首頁</button>
       <h1 id="practice-title" tabindex="-1">冒險關卡</h1>
+      <button type="button" class="practice-home" data-open-speech-settings>🔊 發音設定</button>
     </header>
     <div id="practice-view" class="practice-view"></div>
   </main>
@@ -163,6 +172,7 @@
     <header class="practice-header">
       <button type="button" class="practice-home" data-concept-return>回複習紀錄</button>
       <h1 id="concept-practice-title" tabindex="-1">概念練習</h1>
+      <button type="button" class="practice-home" data-open-speech-settings>🔊 發音設定</button>
     </header>
     <div class="practice-view"></div>
   </main>
@@ -199,6 +209,7 @@
       <button type="button" class="practice-home nav-label-button" data-open-dojo-settings>
         <span aria-hidden="true">⚙️</span> 音節出題設定
       </button>
+      <button type="button" class="practice-home nav-label-button" data-open-speech-settings><span aria-hidden="true">🔊</span> 發音設定</button>
     </nav>
 
     <!-- 頂部資訊與控制欄 -->
@@ -343,6 +354,49 @@
     </div>
   </div>
 
+  <dialog id="speech-settings" class="dojo-settings" aria-labelledby="speech-settings-title">
+    <form id="speech-settings-form" class="dojo-settings-form">
+      <header class="dojo-settings-heading">
+        <h2 id="speech-settings-title">發音設定</h2>
+        <button type="button" class="practice-home" id="btn-close-speech-settings">關閉</button>
+      </header>
+      <p class="dojo-settings-note">選擇這台裝置的英文聲音與語速，試聽後按儲存。設定只保留在這個瀏覽器，適用所有關卡。</p>
+      <label class="speech-setting-field" for="speech-voice-filter">聲音類型</label>
+      <select id="speech-voice-filter">
+        <option value="all">所有聲音</option>
+        <option value="male">男聲</option>
+        <option value="female">女聲</option>
+        <option value="unknown">未分類</option>
+      </select>
+      <label class="speech-setting-field" for="speech-voice">英文聲音</label>
+      <select id="speech-voice" name="voice"></select>
+      <p class="dojo-settings-note" id="speech-voice-note" role="status"></p>
+      <label class="speech-setting-field" for="speech-voice-label">標記目前聲音</label>
+      <select id="speech-voice-label">
+        <option value="auto">依聲音名稱推測</option>
+        <option value="male">標記為男聲</option>
+        <option value="female">標記為女聲</option>
+        <option value="unknown">未分類</option>
+      </select>
+      <p class="dojo-settings-note">部分分類依名稱推測，請試聽確認；也可自行標記未分類的聲音。</p>
+      <label class="speech-setting-field" for="speech-rate">語速</label>
+      <select id="speech-rate" name="rate">
+        <option value="0.75">慢速</option>
+        <option value="0.85">稍慢</option>
+        <option value="1">一般</option>
+        <option value="1.1">稍快</option>
+      </select>
+      <div class="speech-preview" role="group" aria-label="試聽英文發音">
+        <span>試聽：</span>
+        <button type="button" class="practice-home" data-speech-sample="cat">🔊 cat</button>
+        <button type="button" class="practice-home" data-speech-sample="cake">🔊 cake</button>
+        <button type="button" class="practice-home" data-speech-sample="Can I have an apple, please?">🔊 簡短句子</button>
+      </div>
+      <p id="speech-settings-status" class="dojo-settings-status" role="status"></p>
+      <button type="submit" class="practice-primary">儲存發音設定</button>
+    </form>
+  </dialog>
+
   <dialog id="dojo-settings" class="dojo-settings" aria-labelledby="dojo-settings-title">
     <form id="dojo-settings-form" class="dojo-settings-form">
       <header class="dojo-settings-heading">
@@ -429,18 +483,19 @@
   <script src="js/dojo-pronunciation.js"></script>
   <script src="js/dojo-bank.js"></script>
   <script src="js/dojo-rounds.js"></script>
-  <script src="js/audio.js"></script>
+  <script src="js/audio.js?v=speech-2"></script>
   <script src="js/storage.js"></script>
   <script src="js/family-sync.js"></script>
   <script src="js/character.js"></script>
   <script src="js/game.js"></script>
   <script src="js/dojo-settings.js"></script>
-  <script src="js/practice-questions.js"></script>
-  <script src="js/daily-review.js"></script>
-  <script src="js/practice.js"></script>
+  <script src="js/practice-questions.js?v=vowels-1"></script>
+  <script src="js/daily-review.js?v=vowels-1"></script>
+  <script src="js/practice.js?v=speech-1"></script>
   <script src="js/daily-records.js"></script>
-  <script src="js/shop.js"></script>
+  <script src="js/shop.js?v=speech-1"></script>
   <script src="js/family-qr.js"></script>
+  <script src="js/speech-settings.js?v=speech-2"></script>
   <script src="js/family-sync-ui.js"></script>
 </body>
 </html>
