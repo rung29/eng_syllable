@@ -5,6 +5,7 @@
 
 const SPEECH_SETTINGS_KEY = 'eng_syllable.speech_settings.v1';
 const DEFAULT_SPEECH_SETTINGS = Object.freeze({ voiceURI: '', rate: 1 });
+const GEMINI_TTS_VOICES = ['Kore', 'Puck', 'Zephyr', 'Charon', 'Leda', 'Aoede'];
 
 function normalizeSpeechSettings(value) {
   const rate = Number(value?.rate);
@@ -17,6 +18,8 @@ function normalizeSpeechSettings(value) {
   return {
     voiceURI: typeof value?.voiceURI === 'string' ? value.voiceURI : '',
     rate: Number.isFinite(rate) && rate >= 0.7 && rate <= 1.2 ? rate : 1,
+    source: value?.source === 'gemini' ? 'gemini' : 'device',
+    geminiVoice: GEMINI_TTS_VOICES.includes(value?.geminiVoice) ? value.geminiVoice : 'Kore',
     voiceLabels
   };
 }
@@ -35,6 +38,8 @@ class SoundEngine {
     this.isMuted = false;
     this.activeUtterances = [];
     this.speechTimer = null;
+    this.speechSerial = 0;
+    this.geminiCache = new Map();
     window.addEventListener('storage', event => {
       if (event.key === SPEECH_SETTINGS_KEY || event.key === null) this.speechSettings = readSpeechSettings();
     });
@@ -47,7 +52,7 @@ class SoundEngine {
   }
 
   get canSpeak() {
-    return Boolean(this.speechSynth && window.SpeechSynthesisUtterance && !this.isMuted);
+    return Boolean(!this.isMuted && ((this.speechSynth && window.SpeechSynthesisUtterance) || (window.AudioContext || window.webkitAudioContext)));
   }
 
   setMuted(muted) {
@@ -56,10 +61,27 @@ class SoundEngine {
   }
 
   cancelSpeech() {
+    this.speechSerial++;
+    this.speechAbort?.abort();
+    this.speechAbort = null;
+    if (this.speechSource) { try { this.speechSource.stop(); } catch {} this.speechSource = null; }
     clearTimeout(this.speechTimer);
     this.speechTimer = null;
     this.activeUtterances = [];
     if (this.speechSynth) this.speechSynth.cancel();
+    this.setSpeechStatus('');
+  }
+
+  setSpeechStatus(message, persist = false) {
+    const status = document.getElementById('speech-playback-status');
+    if (!status) return;
+    clearTimeout(this.speechStatusTimer);
+    status.textContent = message;
+    const dialog = document.getElementById('speech-settings');
+    const dialogStatus = document.getElementById('speech-settings-status');
+    if (dialog?.open && dialogStatus) dialogStatus.textContent = message;
+    status.hidden = !message || Boolean(dialog?.open);
+    if (message && !persist) this.speechStatusTimer = setTimeout(() => { status.hidden = true; }, 5000);
   }
 
   ensureContext() {
@@ -70,7 +92,7 @@ class SoundEngine {
       }
     }
     if (this.audioCtx && this.audioCtx.state === 'suspended') {
-      this.audioCtx.resume();
+      this.audioCtx.resume().catch(() => {});
     }
   }
 
@@ -308,44 +330,19 @@ class SoundEngine {
 
   speakPhonicsSequence(syllables, fullWord, { onStep, onDone } = {}) {
     if (!this.canSpeak) return;
-
     this.cancelSpeech();
-    const steps = syllables.length > 1
-      ? syllables.map(syllable => this.makeUtterance(syllable))
-      : [];
-    steps.push(this.makeUtterance(fullWord));
-    this.activeUtterances = steps;
-
-    const finish = () => {
-      if (this.activeUtterances !== steps) return;
-      this.activeUtterances = [];
-      onDone?.();
+    const steps = [...(syllables.length > 1 ? syllables : []), fullWord];
+    const playStep = index => {
+      this.speakWord(steps[index], {
+        onStart: () => onStep?.(index),
+        onEnd: () => {
+          if (index + 1 === steps.length) { onDone?.(); return; }
+          this.speechTimer = setTimeout(() => playStep(index + 1), 350);
+        },
+        onError: () => onDone?.()
+      });
     };
-    steps.forEach((utterance, index) => {
-      utterance.onstart = () => {
-        if (this.activeUtterances === steps) onStep?.(index);
-      };
-      const advance = () => {
-        if (this.activeUtterances !== steps) return;
-        const next = steps[index + 1];
-        if (!next) {
-          finish();
-          return;
-        }
-        this.speechTimer = setTimeout(() => {
-          this.speechTimer = null;
-          if (this.activeUtterances === steps) this.speechSynth.speak(next);
-        }, 350);
-      };
-      utterance.onend = advance;
-      utterance.onerror = event => {
-        if (event.error === 'synthesis-failed') advance();
-        else finish();
-      };
-    });
-
-    if (this.speechSynth.paused) this.speechSynth.resume();
-    this.speechSynth.speak(steps[0]);
+    playStep(0);
   }
 
   /**
@@ -355,27 +352,94 @@ class SoundEngine {
     this.speakWord(spokenText);
   }
 
-  speakWord(text, { onEnd, onError, settings, ignoreMute = false } = {}) {
-    if (!this.speechSynth || !window.SpeechSynthesisUtterance || (this.isMuted && !ignoreMute)) {
+  speakWord(text, { onStart, onEnd, onError, settings, ignoreMute = false } = {}) {
+    if (this.isMuted && !ignoreMute) {
       onError?.();
       return;
     }
     this.cancelSpeech();
-    const utterance = this.makeUtterance(text, settings);
-    this.activeUtterances = [utterance];
-    const complete = callback => {
-      if (this.activeUtterances[0] !== utterance) return;
-      this.activeUtterances = [];
-      callback?.();
+    const selected = normalizeSpeechSettings(settings || this.speechSettings);
+    const serial = this.speechSerial;
+    const playDevice = () => {
+      if (serial !== this.speechSerial) return;
+      if (!this.speechSynth || !window.SpeechSynthesisUtterance) { onError?.(); return; }
+      const utterance = this.makeUtterance(text, selected);
+      this.activeUtterances = [utterance];
+      const complete = callback => {
+        if (this.activeUtterances[0] !== utterance) return;
+        this.activeUtterances = [];
+        callback?.();
+      };
+      utterance.onstart = () => { if (serial === this.speechSerial) onStart?.(); };
+      utterance.onend = () => complete(onEnd);
+      utterance.onerror = () => complete(onError);
+      try {
+        if (this.speechSynth.paused) this.speechSynth.resume();
+        this.speechSynth.speak(utterance);
+      } catch {
+        complete(onError);
+      }
     };
-    utterance.onend = () => complete(onEnd);
-    utterance.onerror = () => complete(onError);
-    try {
-      if (this.speechSynth.paused) this.speechSynth.resume();
-      this.speechSynth.speak(utterance);
-    } catch {
-      complete(onError);
+    if (selected.source !== 'gemini') { playDevice(); return; }
+    // Create/resume audio synchronously from the tap where possible, before the network request.
+    try { this.ensureContext(); } catch { this.audioCtx = null; }
+    const key = StorageManager.read('eng_syllable.gemini_key.v1');
+    if (!key || !this.audioCtx || !navigator.onLine) {
+      playDevice();
+      this.setSpeechStatus(!key ? '未設定 Gemini 金鑰，改用裝置語音。' : 'Gemini 語音無法連線，改用裝置語音。');
+      return;
     }
+    this.setSpeechStatus('正在準備 Gemini 發音…', true);
+    const controller = new AbortController();
+    this.speechAbort = controller;
+    const timeout = setTimeout(() => controller.abort(), 15000);
+    const style = selected.rate <= .75 ? 'Speak slowly and clearly in American English.'
+      : selected.rate < 1 ? 'Speak a little slowly and clearly in American English.'
+      : selected.rate > 1 ? 'Speak a little faster, clearly, in American English.'
+      : 'Speak naturally and clearly in American English.';
+    const cacheKey = JSON.stringify([text, selected.geminiVoice, style]);
+    const generate = async () => {
+      if (this.geminiCache.has(cacheKey)) return this.geminiCache.get(cacheKey);
+      const response = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+        signal: controller.signal,
+        body: JSON.stringify({ model: 'gemini-3.8-flash-lite-tts', store: false,
+          input: [{ type: 'user_input', content: [{ type: 'text', text,
+            annotations: [{ type: 'speech_metadata', style }] }] }],
+          response_format: { type: 'audio' }, generation_config: { speech_config: [{ voice: selected.geminiVoice }] } })
+      });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const data = await response.json();
+      const parts = (data.steps || []).filter(step => step.type === 'model_output').flatMap(step => step.content || []);
+      const audio = parts.filter(part => part.type === 'audio' && typeof part.data === 'string').at(-1);
+      if (!audio || (audio.mime_type && !audio.mime_type.startsWith('audio/wav'))) throw new Error('Invalid audio');
+      const bytes = Uint8Array.from(atob(audio.data), char => char.charCodeAt(0));
+      const buffer = await this.audioCtx.decodeAudioData(bytes.buffer);
+      if (serial !== this.speechSerial) throw new DOMException('Cancelled', 'AbortError');
+      if (this.geminiCache.size >= 32) this.geminiCache.delete(this.geminiCache.keys().next().value);
+      this.geminiCache.set(cacheKey, buffer);
+      return buffer;
+    };
+    generate().then(buffer => {
+      if (serial !== this.speechSerial) return;
+      const source = this.audioCtx.createBufferSource();
+      this.speechSource = source;
+      source.buffer = buffer;
+      source.connect(this.audioCtx.destination);
+      source.onended = () => {
+        if (serial !== this.speechSerial || this.speechSource !== source) return;
+        this.speechSource = null;
+        onEnd?.();
+      };
+      if (this.audioCtx.state !== 'running') throw new Error('Audio unavailable');
+      source.start();
+      this.setSpeechStatus('');
+      onStart?.();
+    }).catch(() => {
+      if (serial !== this.speechSerial) return;
+      playDevice();
+      this.setSpeechStatus('Gemini 發音未完成，改用裝置語音。');
+    }).finally(() => { clearTimeout(timeout); if (serial === this.speechSerial) this.speechAbort = null; });
   }
 
   makeUtterance(text, settings = this.speechSettings) {

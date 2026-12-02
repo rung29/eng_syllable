@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Andika:ital,wght@0,400;0,700;1,400;1,700&family=Comic+Neue:wght@700&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/adventure.css?v=settings-1">
+  <link rel="stylesheet" href="css/adventure.css?v=gemini-tts-1">
   <link rel="stylesheet" href="css/shop.css">
   <link rel="stylesheet" href="css/daily.css">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧭</text></svg>">
@@ -381,6 +381,12 @@
         <button type="button" class="practice-home" id="btn-close-speech-settings">關閉</button>
       </header>
       <p class="dojo-settings-note">選擇這台裝置的英文聲音與語速，試聽後按儲存。設定只保留在這個瀏覽器，適用所有關卡。</p>
+      <label class="speech-setting-field" for="speech-source">發音來源</label>
+      <select id="speech-source">
+        <option value="device">裝置語音</option>
+        <option value="gemini">Gemini 3.8 Flash-Lite TTS</option>
+      </select>
+      <div id="speech-device-settings" class="dojo-settings-form">
       <label class="speech-setting-field" for="speech-voice-filter">聲音類型</label>
       <select id="speech-voice-filter">
         <option value="all">所有聲音</option>
@@ -399,6 +405,17 @@
         <option value="unknown">未分類</option>
       </select>
       <p class="dojo-settings-note">部分分類依名稱推測，請試聽確認；也可自行標記未分類的聲音。</p>
+      </div>
+      <div id="speech-gemini-settings" class="dojo-settings-form" hidden>
+        <label class="speech-setting-field" for="speech-gemini-voice">Gemini 聲音</label>
+        <select id="speech-gemini-voice">
+          <option value="Kore">Kore</option><option value="Puck">Puck</option>
+          <option value="Zephyr">Zephyr</option><option value="Charon">Charon</option>
+          <option value="Leda">Leda</option><option value="Aoede">Aoede</option>
+        </select>
+        <p class="dojo-settings-note">需網路與本機儲存的 Gemini API 金鑰（在音節出題設定中設定），使用可能產生費用。生成較慢；失敗時會改用裝置語音並提示。</p>
+        <p id="speech-gemini-key-status" class="dojo-settings-note" role="status"></p>
+      </div>
       <label class="speech-setting-field" for="speech-rate">語速</label>
       <select id="speech-rate" name="rate">
         <option value="0.75">慢速</option>
@@ -416,6 +433,8 @@
       <button type="submit" class="practice-primary">儲存發音設定</button>
     </form>
   </dialog>
+
+  <p id="speech-playback-status" class="speech-playback-status" role="status" aria-live="polite" hidden></p>
 
   <dialog id="dojo-settings" class="dojo-settings" aria-labelledby="dojo-settings-title">
     <form id="dojo-settings-form" class="dojo-settings-form">
@@ -503,7 +522,7 @@
   <script src="js/dojo-pronunciation.js"></script>
   <script src="js/dojo-bank.js"></script>
   <script src="js/dojo-rounds.js"></script>
-  <script src="js/audio.js?v=speech-2"></script>
+  <script src="js/audio.js?v=gemini-tts-1"></script>
   <script src="js/storage.js"></script>
   <script src="js/family-sync.js"></script>
   <script src="js/character.js"></script>
@@ -511,11 +530,11 @@
   <script src="js/dojo-settings.js?v=settings-1"></script>
   <script src="js/practice-questions.js?v=vowels-1"></script>
   <script src="js/daily-review.js?v=vowels-1"></script>
-  <script src="js/practice.js?v=speech-1"></script>
+  <script src="js/practice.js?v=gemini-tts-1"></script>
   <script src="js/daily-records.js"></script>
   <script src="js/shop.js?v=speech-1"></script>
   <script src="js/family-qr.js"></script>
-  <script src="js/speech-settings.js?v=speech-2"></script>
+  <script src="js/speech-settings.js?v=gemini-tts-1"></script>
   <script src="js/family-sync-ui.js"></script>
   <script src="js/settings-menu.js?v=settings-1"></script>
 </body>

@@ -36,7 +36,7 @@ class PracticeController {
     this.title = app.querySelector('h1');
     this.best = readPracticeBest();
     this.previousRounds = {};
-    this.canSpeak = Boolean(window.speechSynthesis && window.SpeechSynthesisUtterance);
+    this.canSpeak = Boolean((window.speechSynthesis && window.SpeechSynthesisUtterance) || window.AudioContext || window.webkitAudioContext);
 
     if (conceptOnly) {
       app.querySelector('[data-concept-return]').onclick = () => this.goHome();
@@ -503,32 +503,21 @@ class PracticeController {
     notice.setAttribute('role', 'status');
     button.addEventListener('click', () => {
       this.stopSpeech();
-      onPlay?.();
       notice.textContent = '';
-      const utterance = window.soundEngine.makeUtterance(text);
-      this.utterance = utterance;
-      utterance.onend = () => {
-        if (this.utterance === utterance) this.utterance = null;
-      };
-      utterance.onerror = () => {
-        if (this.utterance !== utterance) return;
-        this.utterance = null;
-        notice.textContent = '現在無法播放發音，可以繼續答題。';
-        onError?.();
-      };
-      try {
-        window.speechSynthesis.speak(utterance);
-      } catch {
-        utterance.onerror();
-      }
+      window.soundEngine.speakWord(text, {
+        ignoreMute: true,
+        onStart: onPlay,
+        onError: () => {
+          notice.textContent = '現在無法播放發音，可以繼續答題。';
+          onError?.();
+        }
+      });
     });
     return { button, notice };
   }
 
   stopSpeech() {
-    if (!this.utterance) return;
-    this.utterance = null;
-    window.speechSynthesis.cancel();
+    window.soundEngine.cancelSpeech();
   }
 }
 

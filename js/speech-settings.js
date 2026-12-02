@@ -2,6 +2,11 @@ window.addEventListener('DOMContentLoaded', () => {
   const dialog = document.getElementById('speech-settings');
   const form = document.getElementById('speech-settings-form');
   const voiceSelect = document.getElementById('speech-voice');
+  const sourceSelect = document.getElementById('speech-source');
+  const geminiVoice = document.getElementById('speech-gemini-voice');
+  const deviceSettings = document.getElementById('speech-device-settings');
+  const geminiSettings = document.getElementById('speech-gemini-settings');
+  const geminiKeyStatus = document.getElementById('speech-gemini-key-status');
   const voiceFilter = document.getElementById('speech-voice-filter');
   const voiceLabel = document.getElementById('speech-voice-label');
   const rateSelect = document.getElementById('speech-rate');
@@ -47,7 +52,16 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 
   function draft() {
-    return normalizeSpeechSettings({ voiceURI: voiceSelect.value, rate: rateSelect.value, voiceLabels: labels });
+    return normalizeSpeechSettings({ voiceURI: voiceSelect.value, rate: rateSelect.value, voiceLabels: labels,
+      source: sourceSelect.value, geminiVoice: geminiVoice.value });
+  }
+
+  function renderSource() {
+    const gemini = sourceSelect.value === 'gemini';
+    deviceSettings.hidden = gemini;
+    geminiSettings.hidden = !gemini;
+    geminiKeyStatus.textContent = StorageManager.read('eng_syllable.gemini_key.v1')
+      ? '這個瀏覽器已有 Gemini 金鑰。' : '尚未設定金鑰；請先至「音節出題設定」儲存金鑰。';
   }
 
   document.querySelectorAll('[data-open-speech-settings]').forEach(button => {
@@ -55,15 +69,20 @@ window.addEventListener('DOMContentLoaded', () => {
       if (dialog.open || window.landingController?.isTransitioning) return;
       engine.cancelSpeech();
       requestedVoice = engine.speechSettings.voiceURI;
+      sourceSelect.value = engine.speechSettings.source;
+      geminiVoice.value = engine.speechSettings.geminiVoice;
       labels = Object.assign(Object.create(null), engine.speechSettings.voiceLabels || {});
       voiceFilter.value = 'all';
       rateSelect.value = String(engine.speechSettings.rate);
       if (!rateSelect.value) rateSelect.value = '1';
       status.textContent = '';
       renderVoices();
+      renderSource();
       dialog.showModal();
     });
   });
+  sourceSelect.addEventListener('change', () => { status.textContent = ''; renderSource(); });
+  geminiVoice.addEventListener('change', () => { status.textContent = ''; });
   voiceSelect.addEventListener('change', () => { requestedVoice = voiceSelect.value; status.textContent = ''; renderVoices(); });
   voiceFilter.addEventListener('change', () => {
     const voices = engine.getEnglishVoices();
