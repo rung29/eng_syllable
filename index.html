@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Andika:ital,wght@0,400;0,700;1,400;1,700&family=Comic+Neue:wght@700&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/adventure.css?v=vowel-stages-1">
-  <link rel="stylesheet" href="css/shop.css">
+  <link rel="stylesheet" href="css/adventure.css?v=companions-1">
+  <link rel="stylesheet" href="css/shop.css?v=companions-1">
   <link rel="stylesheet" href="css/daily.css">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧭</text></svg>">
 </head>
@@ -59,6 +59,49 @@
       <img class="adventure-hero-image" src="assets/quest-forest.webp" width="1200" height="800" alt="小貓熊帶著羅盤和故事書，在森林裡準備探險">
     </section>
 
+    <section class="adventure-dojo" id="companions" aria-labelledby="companions-title">
+      <div class="adventure-dojo-heading">
+        <div>
+          <h2 id="companions-title">選擇冒險夥伴</h2>
+          <p class="adventure-section-note">每位小勇士都可以選擇自己的夥伴，一起探索所有關卡。</p>
+        </div>
+      </div>
+      <div class="character-select-row">
+        <article class="char-card" data-theme="dojo">
+          <div class="char-card-inner">
+            <div class="char-preview" id="preview-poby" aria-hidden="true"></div>
+            <h3 class="char-name">波比 <small lang="en">Poby</small></h3>
+            <p class="char-role">道館小狐獸</p>
+            <button type="button" class="char-select-btn btn-dojo">選擇波比</button>
+          </div>
+        </article>
+        <article class="char-card" data-theme="sushi">
+          <div class="char-card-inner">
+            <div class="char-preview" id="preview-mimi" aria-hidden="true"></div>
+            <h3 class="char-name">喵喵 <small lang="en">Mimi</small></h3>
+            <p class="char-role">壽司三花貓</p>
+            <button type="button" class="char-select-btn btn-sushi">選擇喵喵</button>
+          </div>
+        </article>
+        <article class="char-card" data-theme="magic">
+          <div class="char-card-inner">
+            <div class="char-preview" id="preview-lulu" aria-hidden="true"></div>
+            <h3 class="char-name">露露 <small lang="en">Lulu</small></h3>
+            <p class="char-role">星光魔法兔</p>
+            <button type="button" class="char-select-btn btn-magic">選擇露露</button>
+          </div>
+        </article>
+        <article class="char-card" data-theme="brawl">
+          <div class="char-card-inner">
+            <div class="char-preview" id="preview-bibi" aria-hidden="true"></div>
+            <h3 class="char-name">嗶嗶 <small lang="en">Bibi</small></h3>
+            <p class="char-role">棒球藍松鴉</p>
+            <button type="button" class="char-select-btn btn-brawl">選擇嗶嗶</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
     <section class="adventure-modes" id="adventure-modes" aria-labelledby="modes-title">
       <h2 id="modes-title">自由練習</h2>
       <p class="adventure-section-note">想專心練一種，就從這裡選。</p>
@@ -91,47 +134,10 @@
     </section>
 
     <section class="adventure-dojo" id="dojo-characters" aria-labelledby="dojo-characters-title">
-      <div class="adventure-dojo-heading">
-        <div>
-          <h2 id="dojo-characters-title" tabindex="-1">音節道館夥伴</h2>
-          <p class="adventure-section-note">選一位夥伴練習拆音節，挑戰五條腰帶。</p>
-          <p id="dojo-prepared-notice" role="status"></p>
-        </div>
-      </div>
-      <div class="character-select-row">
-        <article class="char-card" data-theme="dojo">
-          <div class="char-card-inner">
-            <div class="char-preview" id="preview-poby" aria-hidden="true"></div>
-            <h3 class="char-name">波比 <small lang="en">Poby</small></h3>
-            <p class="char-role">道館小狐獸</p>
-            <button type="button" class="char-select-btn btn-dojo">和波比出發</button>
-          </div>
-        </article>
-        <article class="char-card" data-theme="sushi">
-          <div class="char-card-inner">
-            <div class="char-preview" id="preview-mimi" aria-hidden="true"></div>
-            <h3 class="char-name">喵喵 <small lang="en">Mimi</small></h3>
-            <p class="char-role">壽司三花貓</p>
-            <button type="button" class="char-select-btn btn-sushi">和喵喵出發</button>
-          </div>
-        </article>
-        <article class="char-card" data-theme="magic">
-          <div class="char-card-inner">
-            <div class="char-preview" id="preview-lulu" aria-hidden="true"></div>
-            <h3 class="char-name">露露 <small lang="en">Lulu</small></h3>
-            <p class="char-role">星光魔法兔</p>
-            <button type="button" class="char-select-btn btn-magic">和露露出發</button>
-          </div>
-        </article>
-        <article class="char-card" data-theme="brawl">
-          <div class="char-card-inner">
-            <div class="char-preview" id="preview-bibi" aria-hidden="true"></div>
-            <h3 class="char-name">嗶嗶 <small lang="en">Bibi</small></h3>
-            <p class="char-role">棒球藍松鴉</p>
-            <button type="button" class="char-select-btn btn-brawl">和嗶嗶出發</button>
-          </div>
-        </article>
-      </div>
+      <h2 id="dojo-characters-title" tabindex="-1">音節道館</h2>
+      <p class="adventure-section-note">和你的夥伴練習拆音節，挑戰五條腰帶。</p>
+      <p id="dojo-prepared-notice" role="status"></p>
+      <button type="button" id="btn-start-dojo" class="dojo-entry"><span aria-hidden="true">🥋</span><span><strong>進入音節道館</strong><small>選擇階段，開始挑戰</small></span><span aria-hidden="true">→</span></button>
     </section>
   </main>
 
@@ -523,19 +529,19 @@
   <script src="js/dojo-bank.js"></script>
   <script src="js/dojo-rounds.js"></script>
   <script src="js/audio.js?v=gemini-tts-1"></script>
-  <script src="js/storage.js"></script>
+  <script src="js/storage.js?v=companions-1"></script>
   <script src="js/family-sync.js"></script>
-  <script src="js/character.js"></script>
-  <script src="js/game.js"></script>
-  <script src="js/dojo-settings.js?v=settings-1"></script>
+  <script src="js/character.js?v=companions-1"></script>
+  <script src="js/game.js?v=companions-1"></script>
+  <script src="js/dojo-settings.js?v=companions-1"></script>
   <script src="js/practice-questions.js?v=vowel-stages-1"></script>
   <script src="js/daily-review.js?v=vowel-stages-1"></script>
-  <script src="js/practice.js?v=vowel-stages-1"></script>
+  <script src="js/practice.js?v=companions-1"></script>
   <script src="js/daily-records.js"></script>
-  <script src="js/shop.js?v=speech-1"></script>
+  <script src="js/shop.js?v=companions-1"></script>
   <script src="js/family-qr.js"></script>
   <script src="js/speech-settings.js?v=gemini-tts-1"></script>
-  <script src="js/family-sync-ui.js"></script>
+  <script src="js/family-sync-ui.js?v=companions-1"></script>
   <script src="js/settings-menu.js?v=settings-1"></script>
 </body>
 </html>

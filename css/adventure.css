@@ -322,6 +322,36 @@ body:has(.practice-app:not([hidden])) {
 
 .adventure-dojo .char-select-btn:hover { background: #dcebd6; }
 
+.adventure-dojo .char-card.is-selected .char-card-inner {
+  border: 2px solid #197658;
+  box-shadow: 0 0 0 3px #cce9d7;
+}
+.adventure-dojo .char-card.is-selected .char-select-btn { background: #197658; color: white; }
+.dojo-entry {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: min(100%, 480px);
+  min-height: 80px;
+  margin-top: 16px;
+  padding: 14px 18px;
+  border: 1px solid #b8d4c2;
+  border-radius: 16px;
+  background: #fff;
+  color: var(--quest-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #e4ebe2;
+}
+.dojo-entry:hover { border-color: var(--quest-green); background: #f4fbf2; }
+.dojo-entry > span:first-child { font-size: 2rem; }
+.dojo-entry > span:nth-child(2) { display: grid; gap: 3px; flex: 1; }
+.dojo-entry strong { font-size: 1.1rem; }
+.dojo-entry small { color: var(--quest-muted); }
+.companion-badge { display: inline-flex; align-items: center; gap: 7px; color: var(--quest-green); font-size: .9rem; font-weight: 750; }
+.companion-badge img { width: 40px; height: 44px; object-fit: contain; }
+
 .practice-app {
   width: min(800px, 100%);
   padding-top: clamp(18px, 4vw, 42px);

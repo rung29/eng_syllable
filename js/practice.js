@@ -41,6 +41,8 @@ class PracticeController {
     this.view = app.querySelector('.practice-view');
     this.title = app.querySelector('h1');
     this.best = readPracticeBest();
+    this.companionBadge = document.createElement('div');
+    app.querySelector('.practice-header').append(this.companionBadge);
     this.previousRounds = {};
     this.canSpeak = Boolean((window.speechSynthesis && window.SpeechSynthesisUtterance) || window.AudioContext || window.webkitAudioContext);
 
@@ -85,6 +87,7 @@ class PracticeController {
 
     this.mode = mode;
     this.playerName = StorageManager.getActivePlayerName();
+    renderCompanionBadge(this.companionBadge, this.playerName);
     this.homeFocus = button;
     this.title.textContent = PRACTICE_MODES[mode];
     this.landing.hidden = true;
@@ -125,6 +128,7 @@ class PracticeController {
     if (!questions.length) return;
     this.mode = 'concept';
     this.playerName = player;
+    renderCompanionBadge(this.companionBadge, this.playerName);
     this.conceptPlan = { concept, questions };
     this.onConceptReturn = onReturn;
     recordsApp.hidden = true;
@@ -339,14 +343,6 @@ class PracticeController {
       actions.append(stages);
     }
     this.view.replaceChildren(meta, this.progress);
-    if (this.mode === 'vowels') {
-      const guide = practiceElement('div', 'vowel-guide');
-      const mascot = document.createElement('img');
-      mascot.src = 'assets/poby.webp';
-      mascot.alt = '';
-      guide.append(mascot, practiceElement('p', '', '和波比一起聽一聽、念一念！'));
-      this.view.append(guide);
-    }
     if (reviewLayout) {
       const kind = this.mode === 'concept' ? `小勇士 ${this.playerName}` : this.question.dueReview ? '到期複習' : '暖身題';
       this.view.append(practiceElement('p', 'daily-kind', kind),

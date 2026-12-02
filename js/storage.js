@@ -109,12 +109,19 @@ class StorageManager {
     this.write(STORAGE_KEYS.PROFILES, JSON.stringify(profiles));
   }
 
+  static setPlayerCharacter(name, theme) {
+    const profile = this.getPlayerProfile(name);
+    const profiles = this.getAllProfiles();
+    profile.character = theme;
+    profiles[name] = profile;
+    this.saveAllProfiles(profiles);
+  }
+
   /**
    * 更新玩家完成單字與連擊紀錄
    */
   static recordWordSolved(playerName, word, combo, theme) {
     const profile = this.getPlayerProfile(playerName);
-    profile.character = theme || profile.character;
     profile.totalScore = (profile.totalScore || 0) + 1;
     if (combo > (profile.maxCombo || 0)) {
       profile.maxCombo = combo;
@@ -138,7 +145,6 @@ class StorageManager {
    */
   static recordBeltUpgrade(playerName, beltIndex, beltBadge, theme) {
     const profile = this.getPlayerProfile(playerName);
-    profile.character = theme || profile.character;
     if (beltIndex > (profile.highestBeltIndex || 0)) {
       profile.highestBeltIndex = beltIndex;
       profile.highestBeltBadge = beltBadge;

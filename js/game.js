@@ -51,6 +51,8 @@ class LandingController {
     this.renderPreviewCharacters();
     this.spawnParticles();
     this.bindCardEvents();
+    document.getElementById('btn-start-dojo').addEventListener('click', () => this.selectCharacter(companionTheme(StorageManager.getActivePlayerName())));
+    this.refreshCompanion();
     this.bindLeaderboardEvents();
   }
 
@@ -68,6 +70,7 @@ class LandingController {
           this.showInputMode();
         } else if (option) {
           StorageManager.setActivePlayerName(option.value);
+          this.refreshCompanion();
           if (window.soundEngine) window.soundEngine.playHoverTick();
         }
       });
@@ -112,6 +115,7 @@ class LandingController {
       this.playerLabel.htmlFor = this.playerSelect.id;
     }
     this.refreshPlayerDropdown(selectedName);
+    this.refreshCompanion();
   }
 
   /**
@@ -233,21 +237,26 @@ class LandingController {
    * 綁定角色卡片點擊事件
    */
   bindCardEvents() {
-    const cards = document.querySelectorAll('.char-card');
-    cards.forEach(card => {
-      const theme = card.dataset.theme;
-      
+    document.querySelectorAll('.char-card[data-theme]').forEach(card => {
       card.addEventListener('click', () => {
-        this.selectCharacter(theme);
-      });
-
-      card.addEventListener('keydown', (e) => {
-        if (e.target === card && (e.key === 'Enter' || e.key === ' ')) {
-          e.preventDefault();
-          this.selectCharacter(theme);
-        }
+        StorageManager.setPlayerCharacter(StorageManager.getActivePlayerName(), card.dataset.theme);
+        this.refreshCompanion();
+        if (window.soundEngine) window.soundEngine.playHoverTick();
       });
     });
+  }
+
+  refreshCompanion() {
+    const theme = companionTheme(StorageManager.getActivePlayerName());
+    document.querySelectorAll('.char-card[data-theme]').forEach(card => {
+      const selected = card.dataset.theme === theme;
+      const button = card.querySelector('.char-select-btn');
+      card.classList.toggle('is-selected', selected);
+      button.setAttribute('aria-pressed', String(selected));
+      button.textContent = selected ? `✓ 已選擇${COMPANIONS[card.dataset.theme].name}` : `選擇${COMPANIONS[card.dataset.theme].name}`;
+    });
+    const start = document.getElementById('btn-start-dojo');
+    start.setAttribute('aria-label', `和${COMPANIONS[theme].name}進入音節道館`);
   }
 
   /**
@@ -590,7 +599,7 @@ class LandingController {
 
     // 重新整理玩家選單並回到下拉模式 (同步遊戲中斬擊累計題數與腰帶)
     this.showDropdownMode();
-    this.landingScreen.querySelector(`.char-card[data-theme="${this.selectedTheme}"] .char-select-btn`)?.focus();
+    document.getElementById('btn-start-dojo')?.focus();
   }
 }
 
@@ -661,6 +670,10 @@ class SyllableGame {
 
   switchPlayer(name) {
     this.playerName = name;
+    this.theme = companionTheme(name);
+    window.landingController.applyTheme(this.theme);
+    this.mascot.destroy();
+    this.mascot = MascotFactory.create(this.theme, 'mascot-container');
     this.updatePlayerBadge();
     if (this.practiceRound) this.loadPractice(this.practiceRound);
     else this.loadLevel(this.currentLevelIndex);

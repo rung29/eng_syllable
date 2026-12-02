@@ -9,6 +9,30 @@ const MASCOT_CHARACTER_BY_THEME = new Map([
   ['brawl', 'bibi']
 ]);
 
+const COMPANIONS = {
+  dojo: { name: '波比', image: 'poby' },
+  sushi: { name: '喵喵', image: 'mimi' },
+  magic: { name: '露露', image: 'lulu' },
+  brawl: { name: '嗶嗶', image: 'bibi' }
+};
+
+function companionTheme(playerName) {
+  const saved = StorageManager.getPlayerProfile(playerName).character;
+  const legacy = { poby: 'dojo', mimi: 'sushi', lulu: 'magic', bibi: 'brawl' };
+  return Object.hasOwn(COMPANIONS, saved) ? saved : legacy[saved] || 'dojo';
+}
+
+function renderCompanionBadge(container, playerName) {
+  const companion = COMPANIONS[companionTheme(playerName)];
+  container.className = 'companion-badge';
+  const image = document.createElement('img');
+  image.src = `assets/${companion.image}.webp`;
+  image.alt = '';
+  const text = document.createElement('span');
+  text.textContent = `冒險夥伴：${companion.name}`;
+  container.replaceChildren(image, text);
+}
+
 class IllustratedMascot {
   constructor(containerId, character) {
     this.currentState = 'idle';

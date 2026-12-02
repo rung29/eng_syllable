@@ -102,6 +102,8 @@ class ForestShop {
     this.progress = document.getElementById('shop-progress');
     this.progressText = document.getElementById('shop-progress-text');
     this.hostMessage = document.getElementById('shop-host-message');
+    this.companionBadge = document.createElement('div');
+    this.app.querySelector('.shop-header').append(this.companionBadge);
     this.launchButton.onclick = () => this.open();
     document.getElementById('btn-shop-home').onclick = () => this.close();
   }
@@ -115,6 +117,7 @@ class ForestShop {
     const player = StorageManager.getActivePlayerName();
     const changedPlayer = this.playerName !== player;
     this.playerName = player;
+    renderCompanionBadge(this.companionBadge, player);
     this.landing.hidden = true;
     this.app.hidden = false;
     window.scrollTo(0, 0);

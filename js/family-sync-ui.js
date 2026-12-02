@@ -108,6 +108,7 @@ window.addEventListener('DOMContentLoaded', () => {
     render();
     if (!event.detail.refresh) return;
     window.landingController.refreshPlayerDropdown();
+    window.landingController.refreshCompanion();
     const practice = window.practiceController;
     practice.best = readPracticeBest();
     practice.updateBestLabels();
