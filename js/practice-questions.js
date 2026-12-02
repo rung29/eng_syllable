@@ -106,6 +106,67 @@ const VOWEL_WORDS = {
   u: [ ['cub', '幼獸', 'cube', '立方體'], ['tub', '盆子', 'tube', '管子'], ['cut', '切', 'cute', '可愛的'], ['hug', '擁抱', 'huge', '巨大的'] ]
 };
 
+const VOWEL_TEAMS = {
+  a: [['rain','雨','ai'], ['train','火車','ai'], ['tail','尾巴','ai'], ['play','玩','ay'], ['day','白天','ay'], ['stay','停留','ay']],
+  e: [['tree','樹','ee'], ['green','綠色','ee'], ['feet','雙腳','ee'], ['sea','海','ea'], ['leaf','葉子','ea'], ['tea','茶','ea']],
+  i: [['night','夜晚','igh'], ['light','光','igh'], ['right','右邊','igh'], ['pie','派','ie'], ['tie','領帶','ie'], ['my','我的','y'], ['fly','飛','y']],
+  o: [['boat','船','oa'], ['coat','外套','oa'], ['goat','山羊','oa'], ['snow','雪','ow'], ['grow','生長','ow'], ['blow','吹','ow']],
+  u: [['blue','藍色','ue'], ['glue','膠水','ue'], ['true','真的','ue'], ['few','少數','ew'], ['chew','咀嚼','ew'], ['fruit','水果','ui'], ['juice','果汁','ui']]
+};
+const VOWEL_TEAM_PATTERNS = { a: ['ai','ay'], e: ['ee','ea'], i: ['igh','ie','y'], o: ['oa','ow'], u: ['ue','ew','ui'] };
+
+function vowelTeamVariants(concept) {
+  const match = /^vowel-team-([aeiou])$/.exec(concept);
+  if (!match) return [];
+  const vowel = match[1];
+  return VOWEL_TEAMS[vowel].map(([word, meaning, pattern]) => ({
+    id: word, concept, instruction: '聽單字，找出這個字的長母音拼法。',
+    prompt: word, promptLang: 'en', context: meaning, optionLang: 'en',
+    speakBefore: word, choices: VOWEL_TEAM_PATTERNS[vowel], answer: pattern,
+    hint: '看一看單字中的字母，再聽一次整個字。',
+    explanation: `${word}（${meaning}）中的 ${pattern} 是長母音的拼法。${vowel === 'u' ? '長 u 有 /uː/ 和 /juː/ 等讀法，請聽整個單字。' : '再聽一次，跟著念念看。'}`
+  }));
+}
+
+function buildVowelStageRound(stage, previousIds = []) {
+  const kinds = ['a', 'e', 'i', 'o', 'u'];
+  let pool;
+  if (stage === 'short') {
+    pool = kinds.flatMap(letter => VOWEL_WORDS[letter].map(([word, meaning]) => ({
+      id: word, concept: `vowel-short-${letter}`,
+      instruction: '聽單字，找出中間的短母音字母。', prompt: word, promptLang: 'en', context: meaning,
+      speakBefore: word, speakAfter: word, optionLang: 'en',
+      choices: [letter, ...Array.from('aeiou').filter(item => item !== letter).slice(0, 2)], answer: letter,
+      hint: '聽一聽單字，看看中間的母音字母。',
+      explanation: `${word}（${meaning}）有短母音 ${letter}。再聽一次，跟著念念看。`
+    })));
+  } else if (stage === 'magic') {
+    pool = kinds.flatMap(letter => vowelVariants(`vowel-magic-${letter}`));
+  } else if (stage === 'teams') {
+    pool = kinds.flatMap(letter => vowelTeamVariants(`vowel-team-${letter}`));
+  } else if (stage === 'contrast') {
+    pool = kinds.flatMap(letter => VOWEL_WORDS[letter].flatMap(([short, shortMeaning, long, longMeaning]) =>
+      [false, true].map(isLong => {
+        const word = isLong ? long : short;
+        const meaning = isLong ? longMeaning : shortMeaning;
+        return {
+          id: word.toLowerCase(), concept: `vowel-${isLong ? 'magic' : 'short'}-${letter}`,
+          instruction: isLong ? '哪個字有 magic e，讀出長母音？' : '哪個字讀出短母音？',
+          prompt: `${short} · ${long}`, promptLang: 'en', context: `${short}：${shortMeaning}　${long}：${longMeaning}`,
+          compareWords: [short, long], speakAfter: word, optionLang: 'en', choices: [short, long], answer: word,
+          hint: isLong ? '找一找字尾不發音的 e。' : '看看沒有字尾 e 的單字。',
+          explanation: `${word}（${meaning}）是${isLong ? '長' : '短'}母音 ${letter}。聽一聽，跟著念念看。`
+        };
+      })));
+  } else throw new RangeError('Unknown vowel stage');
+  const questions = selectPracticeItems(pool, 6, previousIds, item => item.id);
+  if (questions.length !== 6 || new Set(questions.map(item => item.id)).size !== 6 ||
+      !questions.every(item => item.choices.includes(item.answer) && new Set(item.choices).size === item.choices.length)) {
+    throw new Error('Invalid vowel stage questions');
+  }
+  return questions.map(item => ({ ...item, choices: shufflePracticeItems(item.choices) }));
+}
+
 function vowelVariants(concept) {
   const match = /^vowel-(short|magic)-([aeiou])$/.exec(concept);
   if (!match) return [];

@@ -3,9 +3,15 @@ const PRACTICE_MODES = {
   letters: '字母配對',
   words: '生活單字',
   sentences: '基礎句型',
-  vowels: '母音發音探險'
+  vowels: '母音探險'
 };
 const PRACTICE_STORAGE_KEY = 'syllable_practice_best_v1';
+const VOWEL_STAGES = {
+  short: { name: '短母音', symbol: 'a e i o u', description: '認識五個短母音' },
+  magic: { name: 'Magic e 長母音', symbol: 'a_e', description: '認識字尾不發音的 e' },
+  teams: { name: '長母音組合', symbol: 'ai · ee · oa', description: '練習常見的長母音拼法' },
+  contrast: { name: '短音長音挑戰', symbol: 'cap · cape', description: '比較短母音和 magic e' }
+};
 
 function practiceElement(tag, className, content) {
   const element = document.createElement(tag);
@@ -18,7 +24,7 @@ function readPracticeBest() {
   const best = {};
   try {
     const stored = JSON.parse(StorageManager.read(PRACTICE_STORAGE_KEY));
-    for (const mode of Object.keys(PRACTICE_MODES).filter(mode => mode !== 'daily')) {
+    for (const mode of [...Object.keys(PRACTICE_MODES).filter(mode => mode !== 'daily'), ...Object.keys(VOWEL_STAGES).map(stage => `vowels_${stage}`)]) {
       const value = stored?.[mode];
       if (Number.isInteger(value) && value >= 1 && value <= 3) best[mode] = value;
     }
@@ -55,16 +61,20 @@ class PracticeController {
   updateBestLabels() {
     for (const label of document.querySelectorAll('[data-practice-best]')) {
       const stars = this.best[label.dataset.practiceBest];
-      label.textContent = stars ? `本機最佳 ${stars} 顆星` : '尚未通關';
+      const completed = label.dataset.practiceBest === 'vowels'
+        ? Object.keys(VOWEL_STAGES).filter(stage => this.best[`vowels_${stage}`]).length : 0;
+      label.textContent = completed ? `已完成 ${completed} / 4 個關卡`
+        : stars ? `本機最佳 ${stars} 顆星` : '尚未通關';
     }
   }
 
   recordBest(stars) {
     const stored = readPracticeBest();
-    for (const mode of Object.keys(PRACTICE_MODES).filter(mode => mode !== 'daily')) {
+    for (const mode of [...Object.keys(PRACTICE_MODES).filter(mode => mode !== 'daily'), ...Object.keys(VOWEL_STAGES).map(stage => `vowels_${stage}`)]) {
       this.best[mode] = Math.max(this.best[mode] || 0, stored[mode] || 0);
     }
-    this.best[this.mode] = Math.max(stars, this.best[this.mode]);
+    const key = this.mode === 'vowels' ? `vowels_${this.vowelStage}` : this.mode;
+    this.best[key] = Math.max(stars, this.best[key] || 0);
     StorageManager.write(PRACTICE_STORAGE_KEY, JSON.stringify(this.best));
     this.updateBestLabels();
   }
@@ -81,7 +91,33 @@ class PracticeController {
     this.app.hidden = false;
     this.app.classList.toggle('is-daily', mode === 'daily');
     if (mode === 'daily') this.renderDailyOverview();
+    else if (mode === 'vowels') this.renderVowelStages();
     else this.startRound();
+  }
+
+  renderVowelStages() {
+    this.stopSpeech();
+    this.vowelStage = null;
+    this.title.textContent = '母音探險';
+    this.best = readPracticeBest();
+    const heading = practiceElement('h2', 'daily-heading', '選擇一個母音關卡');
+    heading.tabIndex = -1;
+    const grid = practiceElement('div', 'vowel-stage-grid');
+    for (const [id, stage] of Object.entries(VOWEL_STAGES)) {
+      const button = practiceElement('button', 'vowel-stage-card');
+      button.type = 'button';
+      const symbol = practiceElement('span', 'vowel-stage-symbol', stage.symbol);
+      symbol.lang = 'en';
+      const stars = this.best[`vowels_${id}`];
+      button.append(symbol, practiceElement('strong', '', stage.name),
+        practiceElement('span', 'vowel-stage-description', stage.description),
+        practiceElement('span', 'vowel-stage-best', stars ? `最佳 ${stars} 顆星` : '尚未通關'));
+      button.onclick = () => { this.vowelStage = id; this.title.textContent = `母音探險 · ${stage.name}`; this.startRound(); };
+      grid.append(button);
+    }
+    this.view.replaceChildren(heading, practiceElement('p', 'daily-note', '每回合 6 題，聽一聽、選一選，跟著念。'), grid);
+    if (this.best.vowels) this.view.append(practiceElement('p', 'daily-note vowel-legacy-best', `原母音混合練習最佳 ${this.best.vowels} 顆星`));
+    heading.focus();
   }
 
   openConcept(player, concept, recordsApp, onReturn) {
@@ -114,6 +150,7 @@ class PracticeController {
     try {
       if (this.mode === 'daily') this.questions = this.dailyPlan.questions;
       else if (this.mode === 'concept') this.questions = this.conceptPlan.questions;
+      else if (this.mode === 'vowels') this.questions = buildVowelStageRound(this.vowelStage, this.previousRounds[`vowels_${this.vowelStage}`]);
       else this.questions = buildPracticeRound(this.mode, this.previousRounds[this.mode]);
     } catch (error) {
       console.error(error);
@@ -123,7 +160,7 @@ class PracticeController {
       message.focus();
       return;
     }
-    this.previousRounds[this.mode] = this.questions.map(question => question.id);
+    this.previousRounds[this.mode === 'vowels' ? `vowels_${this.vowelStage}` : this.mode] = this.questions.map(question => question.id);
     this.questionIndex = 0;
     this.firstCorrect = 0;
     this.mistakes = [];
@@ -295,6 +332,12 @@ class PracticeController {
     this.helpButton.type = 'button';
     this.helpButton.onclick = () => this.showHelp();
     actions.append(this.helpButton, this.next);
+    if (this.mode === 'vowels') {
+      const stages = practiceElement('button', 'practice-home', '返回子關卡');
+      stages.type = 'button';
+      stages.onclick = () => this.renderVowelStages();
+      actions.append(stages);
+    }
     this.view.replaceChildren(meta, this.progress);
     if (this.mode === 'vowels') {
       const guide = practiceElement('div', 'vowel-guide');
@@ -401,7 +444,7 @@ class PracticeController {
       heading,
       starIcons,
       practiceElement('p', 'practice-result-score', `獲得 ${stars} 顆星，首次答對 ${this.firstCorrect} / ${this.questions.length} 題。`),
-      practiceElement('p', 'practice-result-best', `本機最佳 ${this.best[this.mode]} 顆星`)
+      practiceElement('p', 'practice-result-best', `本機最佳 ${this.best[this.mode === 'vowels' ? `vowels_${this.vowelStage}` : this.mode]} 顆星`)
     );
     if (this.mistakes.length) result.append(this.makeReview());
 
@@ -413,6 +456,12 @@ class PracticeController {
     home.type = 'button';
     home.addEventListener('click', () => this.goHome());
     actions.append(replay, home);
+    if (this.mode === 'vowels') {
+      const stages = practiceElement('button', 'practice-secondary', '返回子關卡');
+      stages.type = 'button';
+      stages.onclick = () => this.renderVowelStages();
+      actions.append(stages);
+    }
     result.append(actions);
     this.view.replaceChildren(result);
     heading.focus();

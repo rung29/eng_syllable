@@ -9,6 +9,11 @@ const DAILY_CONCEPTS = {
   'vowel-magic-i': 'magic e：長母音 i',
   'vowel-magic-o': 'magic e：長母音 o',
   'vowel-magic-u': 'magic e：長母音 u',
+  'vowel-team-a': '長母音 a：ai、ay',
+  'vowel-team-e': '長母音 e：ee、ea',
+  'vowel-team-i': '長母音 i：igh、ie、y',
+  'vowel-team-o': '長母音 o：oa、ow',
+  'vowel-team-u': '長母音 u：ue、ew、ui',
   'letter-case': '字母大小寫',
   'letter-shapes': '容易看錯的 b、d、p、q',
   'vocab-food': '食物單字',
@@ -163,6 +168,7 @@ function dailySyllableQuestion(word) {
 }
 
 function dailyVariants(concept) {
+  if (concept.startsWith('vowel-team-')) return vowelTeamVariants(concept);
   if (concept.startsWith('vowel-')) return vowelVariants(concept);
   if (concept.startsWith('syllable-')) {
     const count = Number(concept.at(-1));

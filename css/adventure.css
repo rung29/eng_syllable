@@ -212,6 +212,13 @@ body:has(.practice-app:not([hidden])) {
 .quest-vowels .quest-symbol { font-size: 1.55rem; }
 .vowel-guide { display: flex; align-items: center; justify-content: center; gap: 8px; color: #526b48; font-weight: 700; }
 .vowel-guide img { width: 48px; height: 54px; object-fit: contain; }
+.vowel-stage-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+.vowel-stage-card { display: grid; gap: 6px; align-content: start; min-width: 0; min-height: 160px; padding: 13px; border: 1px solid #dcc9aa; border-radius: 16px; background: #fffaf0; color: var(--quest-ink); font: inherit; text-align: left; cursor: pointer; }
+.vowel-stage-card:hover { border-color: #bd8140; background: #fff3d8; }
+.vowel-stage-symbol { display: grid; place-items: center; min-height: 48px; border-radius: 9px; background: #fce8d4; color: #864522; font: 700 1.25rem/1.2 var(--font-phonics); }
+.vowel-stage-description { color: var(--quest-muted); line-height: 1.4; font-size: .9rem; }
+.vowel-stage-best { margin-top: auto; color: #865323; font-size: .88rem; font-weight: 750; }
+.vowel-legacy-best { margin-top: 14px; }
 .quest-emoji { font-size: 1.9rem; }
 
 .quest-speech {
